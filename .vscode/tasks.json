@@ -1,0 +1,66 @@
+{
+  // Terminal > Run Task…  ("Start TruckFlow" runs backend + frontend side by side)
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Setup: backend (venv + pip install)",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "command": "python3 -m venv venv && ./venv/bin/pip install -r requirements.txt && (test -f .env || cp .env.example .env)",
+      "windows": {
+        "command": "python -m venv venv; .\\venv\\Scripts\\pip install -r requirements.txt; if (!(Test-Path .env)) { Copy-Item .env.example .env }"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Setup: frontend (npm install)",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "command": "npm install && (test -f .env || cp .env.example .env)",
+      "windows": { "command": "npm install; if (!(Test-Path .env)) { Copy-Item .env.example .env }" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Setup: install everything",
+      "dependsOn": ["Setup: backend (venv + pip install)", "Setup: frontend (npm install)"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: FastAPI (port 8000)",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "command": "./venv/bin/uvicorn app.main:app --reload --port 8000",
+      "windows": { "command": ".\\venv\\Scripts\\uvicorn app.main:app --reload --port 8000" },
+      "isBackground": true,
+      "presentation": { "group": "truckflow", "panel": "dedicated" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Frontend: Vite (port 5173)",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "command": "npm run dev",
+      "isBackground": true,
+      "presentation": { "group": "truckflow", "panel": "dedicated" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Start TruckFlow",
+      "dependsOn": ["Backend: FastAPI (port 8000)", "Frontend: Vite (port 5173)"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: run tests",
+      "type": "shell",
+      "options": {
+        "cwd": "${workspaceFolder}/backend",
+        "env": { "MONGO_URI": "mongomock://", "USE_OSRM": "false", "USE_NOMINATIM": "false" }
+      },
+      "command": "./venv/bin/pytest -q",
+      "windows": { "command": ".\\venv\\Scripts\\pytest -q" },
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}

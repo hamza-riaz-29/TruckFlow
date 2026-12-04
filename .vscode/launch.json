@@ -1,0 +1,26 @@
+{
+  // Run and Debug panel (Ctrl+Shift+D). Breakpoints work in the Python backend.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Backend: FastAPI (debug)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["app.main:app", "--reload", "--port", "8000"],
+      "cwd": "${workspaceFolder}/backend",
+      "python": "${workspaceFolder}/backend/venv/bin/python",
+      "windows": { "python": "${workspaceFolder}/backend/venv/Scripts/python.exe" },
+      "jinja": false,
+      "justMyCode": true
+    },
+    {
+      "name": "Frontend: open in Chrome",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "${workspaceFolder}/frontend/src",
+      "preLaunchTask": "Frontend: Vite (port 5173)"
+    }
+  ]
+}
