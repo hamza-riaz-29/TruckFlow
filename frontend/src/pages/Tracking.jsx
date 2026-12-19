@@ -5,6 +5,7 @@ import { AlertTriangle, Clock, FlaskConical, MapPin, Navigation, Radar, Truck, U
 import api, { errMsg } from '../api/client';
 import { ErrorBox, fmtDateTime, PageHeader, SearchBox, Spinner, StatusBadge } from '../components/ui';
 import { FitBounds, PK_CENTER, TILE_ATTR, TILE_URL } from '../components/RouteMap';
+import GoogleTrackingMap, { GOOGLE_MAPS_KEY } from '../components/GoogleTrackingMap';
 
 const MARKER_COLORS = { Available: '#34d399', 'On the Road': '#a78bfa', 'Under Maintenance': '#f59e0b', Inactive: '#6b7280' };
 
@@ -88,30 +89,35 @@ export default function Tracking() {
 
         <div className="tracking-map card flush">
           <div className="map-box" style={{ height: '100%' }}>
-            <MapContainer center={PK_CENTER} zoom={5} style={{ height: '100%', width: '100%' }}>
-              <TileLayer url={TILE_URL} attribution={TILE_ATTR} />
-              {trucks.filter((t) => t.dispatch).map((t) => (
-                <Polyline key={`r-${t.truck_id}`} positions={t.dispatch.route}
-                  pathOptions={{ color: selected === t.truck_id ? '#c4b5fd' : '#7c3aed', weight: selected === t.truck_id ? 4 : 2.5, opacity: selected && selected !== t.truck_id ? 0.25 : 0.85, dashArray: t.dispatch.status === 'Assigned' ? '6 6' : null }} />
-              ))}
-              {trucks.filter((t) => t.dispatch).map((t) => (
-                <CircleMarker key={`p-${t.truck_id}`} center={t.dispatch.pickup_coords} radius={6} pathOptions={{ color: '#0b0a10', weight: 2, fillColor: '#34d399', fillOpacity: 1 }}>
-                  <Tooltip>Pickup · {t.dispatch.pickup_location} ({t.dispatch.load_code})</Tooltip>
-                </CircleMarker>
-              ))}
-              {trucks.filter((t) => t.dispatch).map((t) => (
-                <CircleMarker key={`d-${t.truck_id}`} center={t.dispatch.delivery_coords} radius={6} pathOptions={{ color: '#0b0a10', weight: 2, fillColor: '#f472b6', fillOpacity: 1 }}>
-                  <Tooltip>Destination · {t.dispatch.delivery_location} ({t.dispatch.load_code})</Tooltip>
-                </CircleMarker>
-              ))}
-              {trucks.map((t) => (
-                <Marker key={t.truck_id} position={t.position} icon={truckIcon(t.status, selected === t.truck_id)}
-                  eventHandlers={{ click: () => setSelected(t.truck_id) }}>
-                  <Tooltip direction="top" offset={[0, -14]}>{t.truck_number} · {t.status}</Tooltip>
-                </Marker>
-              ))}
-              <FitBounds key={fitKey} points={focusPoints} padding={60} />
-            </MapContainer>
+            {GOOGLE_MAPS_KEY ? (
+              <GoogleTrackingMap trucks={trucks} selected={selected} onSelect={setSelected}
+                focusPoints={focusPoints} fitKey={fitKey} colors={MARKER_COLORS} center={PK_CENTER} />
+            ) : (
+              <MapContainer center={PK_CENTER} zoom={5} style={{ height: '100%', width: '100%' }}>
+                <TileLayer url={TILE_URL} attribution={TILE_ATTR} />
+                {trucks.filter((t) => t.dispatch).map((t) => (
+                  <Polyline key={`r-${t.truck_id}`} positions={t.dispatch.route}
+                    pathOptions={{ color: selected === t.truck_id ? '#c4b5fd' : '#7c3aed', weight: selected === t.truck_id ? 4 : 2.5, opacity: selected && selected !== t.truck_id ? 0.25 : 0.85, dashArray: t.dispatch.status === 'Assigned' ? '6 6' : null }} />
+                ))}
+                {trucks.filter((t) => t.dispatch).map((t) => (
+                  <CircleMarker key={`p-${t.truck_id}`} center={t.dispatch.pickup_coords} radius={6} pathOptions={{ color: '#0b0a10', weight: 2, fillColor: '#34d399', fillOpacity: 1 }}>
+                    <Tooltip>Pickup · {t.dispatch.pickup_location} ({t.dispatch.load_code})</Tooltip>
+                  </CircleMarker>
+                ))}
+                {trucks.filter((t) => t.dispatch).map((t) => (
+                  <CircleMarker key={`d-${t.truck_id}`} center={t.dispatch.delivery_coords} radius={6} pathOptions={{ color: '#0b0a10', weight: 2, fillColor: '#f472b6', fillOpacity: 1 }}>
+                    <Tooltip>Destination · {t.dispatch.delivery_location} ({t.dispatch.load_code})</Tooltip>
+                  </CircleMarker>
+                ))}
+                {trucks.map((t) => (
+                  <Marker key={t.truck_id} position={t.position} icon={truckIcon(t.status, selected === t.truck_id)}
+                    eventHandlers={{ click: () => setSelected(t.truck_id) }}>
+                    <Tooltip direction="top" offset={[0, -14]}>{t.truck_number} · {t.status}</Tooltip>
+                  </Marker>
+                ))}
+                <FitBounds key={fitKey} points={focusPoints} padding={60} />
+              </MapContainer>
+            )}
             <div className="map-legend">
               {Object.entries(MARKER_COLORS).map(([k, c]) => <span key={k}><i style={{ background: c }} />{k}</span>)}
               <span><i style={{ background: '#34d399', borderRadius: '50%' }} />Pickup</span>

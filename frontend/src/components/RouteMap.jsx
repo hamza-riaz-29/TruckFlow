@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip, useMap } from 'react-leaflet';
+import GoogleRouteMap from './GoogleRouteMap';
+import { GOOGLE_MAPS_KEY } from './GoogleTrackingMap';
 
 export const TILE_URL = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
 export const TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>';
@@ -22,6 +24,9 @@ export default function RouteMap({ route, from, to, fromLabel, toLabel, height =
   const path = route?.length ? route : from && to ? [from, to] : [];
   return (
     <div className="map-box" style={{ height }}>
+      {GOOGLE_MAPS_KEY ? (
+        <GoogleRouteMap route={route} from={from} to={to} fromLabel={fromLabel} toLabel={toLabel} />
+      ) : (
       <MapContainer center={PK_CENTER} zoom={5} scrollWheelZoom style={{ height: '100%', width: '100%' }}>
         <TileLayer url={TILE_URL} attribution={TILE_ATTR} />
         {path.length > 1 && (
@@ -42,6 +47,7 @@ export default function RouteMap({ route, from, to, fromLabel, toLabel, height =
         )}
         <FitBounds points={path.length ? path : [from, to]} />
       </MapContainer>
+      )}
     </div>
   );
 }
